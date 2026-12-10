@@ -1,23 +1,27 @@
 'use strict';
 
 /*
- * Leitura inicial e somente de consulta.
- * Não clica em salvar, não altera campos e não coleta credenciais.
+ * MÍMESIS PRO — leitura inicial do SIAP.
+ * Somente consulta: não clica, não altera campos e não salva dados.
  */
 (() => {
   if (window.__MIMESIS_SIAP_READER__) return;
   window.__MIMESIS_SIAP_READER__ = true;
 
-  const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
+  const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim();
   const visible = el => !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
   const textOf = el => clean(el?.innerText || el?.textContent || '');
-  const labels = [...document.querySelectorAll('label, th, dt, .label, .form-label')]
+  const norm = value => clean(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+  const isHeader = value => /^(aluno|estudante|nome|matricula|nº|numero|ordem|situacao|status|frequencia)$/i.test(norm(value));
+
+  const labelSelector = 'label, th, dt, .label, .form-label';
+  const labels = [...document.querySelectorAll(labelSelector)]
     .filter(visible).map(textOf).filter(Boolean);
 
   function nearbyValue(labelText) {
-    const target = labelText.toLocaleLowerCase('pt-BR');
-    const candidates = [...document.querySelectorAll('label, th, dt, .label, .form-label')].filter(visible);
-    const label = candidates.find(el => textOf(el).toLocaleLowerCase('pt-BR').includes(target));
+    const target = norm(labelText);
+    const candidates = [...document.querySelectorAll(labelSelector)].filter(visible);
+    const label = candidates.find(el => norm(textOf(el)).includes(target));
     if (!label) return '';
     const forId = label.getAttribute('for');
     if (forId) {
@@ -28,6 +32,65 @@
     const control = cell?.querySelector('input, select, textarea');
     if (control) return clean(control.value || control.options?.[control.selectedIndex]?.text);
     return textOf(label.nextElementSibling);
+  }
+
+  function cellsOf(row) {
+    return [...row.querySelectorAll(':scope > td, :scope > th')].map(textOf);
+  }
+
+  function parseTable(table) {
+    const rows = [...table.querySelectorAll('tr')].filter(visible);
+    if (rows.length < 2) return null;
+
+    let headerIndex = -1;
+    let headerCells = [];
+    for (let i = 0; i < Math.min(rows.length, 5); i++) {
+      const cells = cellsOf(rows[i]);
+      const joined = norm(cells.join(' '));
+      if (/(aluno|estudante|matricula|nome)/.test(joined)) {
+        headerIndex = i;
+        headerCells = cells;
+        break;
+      }
+    }
+    const allText = norm(rows.slice(0, 5).map(textOf).join(' '));
+    const hasStudentHeader = /(aluno|estudante|matricula|nome)/.test(allText);
+    if (!hasStudentHeader) return null;
+
+    const nameIndex = headerCells.findIndex(cell => /^(aluno|estudante|nome)$/.test(norm(cell)));
+    const numberIndex = headerCells.findIndex(cell => /^(matricula|nº|numero|ordem)$/.test(norm(cell)));
+    const students = [];
+
+    for (let i = Math.max(0, headerIndex + 1); i < rows.length; i++) {
+      const cells = cellsOf(rows[i]);
+      if (cells.length < 2) continue;
+      const joined = cells.join(' | ');
+      if (!joined || /(aluno|estudante|matricula|nome do aluno)/i.test(joined) && cells.every(isHeader)) continue;
+
+      let name = nameIndex >= 0 ? cells[nameIndex] : '';
+      if (!name || isHeader(name)) {
+        name = cells.find(value =>
+          /[A-Za-zÀ-ÿ]{2,}/.test(value) &&
+          !isHeader(value) &&
+          !/^(editar|excluir|visualizar|detalhes|selecionar)$/i.test(norm(value))
+        ) || '';
+      }
+      if (!name || !/[A-Za-zÀ-ÿ]{2,}/.test(name)) continue;
+
+      const number = numberIndex >= 0
+        ? (cells[numberIndex] || '')
+        : (cells.find(value => /^\d{1,12}$/.test(value)) || '');
+
+      students.push({ number, name, rowText: joined });
+    }
+
+    return students.length ? {
+      students,
+      tableId: table.id || '',
+      tableClass: typeof table.className === 'string' ? table.className : '',
+      rowCount: rows.length,
+      headerIndex
+    } : null;
   }
 
   const bodyText = textOf(document.body);
@@ -44,29 +107,52 @@
     students: [],
     detected: {
       hasStudentTable: false,
-      hasSiapText: /siap|secretaria de estado da educação/i.test(bodyText),
-      pageTitle: clean(document.title)
+      hasSiapText: /siap|secretaria de estado da educacao/i.test(norm(bodyText)),
+      pageTitle: clean(document.title),
+      tableCount: document.querySelectorAll('table').length,
+      candidateTable: '',
+      candidateRows: 0,
+      frameCount: window.frames.length
     }
   };
 
   const tables = [...document.querySelectorAll('table')].filter(visible);
-  const studentTable = tables.find(table => {
-    const header = textOf(table.querySelector('thead') || table.querySelector('tr'));
-    return /aluno|estudante|matr[ií]cula|nome/i.test(header);
-  });
+  const parsed = tables.map(parseTable).filter(Boolean)
+    .sort((a, b) => b.students.length - a.students.length);
 
-  if (studentTable) {
+  if (parsed.length) {
+    const best = parsed[0];
+    context.students = best.students.slice(0, 500);
     context.detected.hasStudentTable = true;
-    for (const row of studentTable.querySelectorAll('tbody tr')) {
-      const cells = [...row.querySelectorAll('td')].map(textOf);
-      if (cells.length < 2) continue;
-      context.students.push({
-        number: cells.find(v => /^\d{1,12}$/.test(v)) || '',
-        name: cells.find(v => /[A-Za-zÀ-ÿ]{2,}/.test(v)) || cells.join(' · '),
-        rowText: cells.join(' | ')
-      });
+    context.detected.candidateTable = best.tableId || best.tableClass;
+    context.detected.candidateRows = best.rowCount;
+  }
+
+  // Fallback para listas acessíveis que não usam uma tabela HTML convencional.
+  if (!context.students.length) {
+    const rowSelector = '[role="row"], .list-group-item, .student-row, .aluno-row';
+    const rows = [...document.querySelectorAll(rowSelector)].filter(visible);
+    const candidates = rows.map(row => {
+      const value = textOf(row);
+      return { value, row };
+    }).filter(item =>
+      item.value.length >= 3 &&
+      /[A-Za-zÀ-ÿ]{2,}/.test(item.value) &&
+      !/^(aluno|estudante|nome|matricula)$/i.test(norm(item.value))
+    );
+
+    if (candidates.length >= 2) {
+      context.students = candidates.slice(0, 500).map(({ value }) => ({
+        number: (value.match(/\b\d{1,12}\b/) || [''])[0],
+        name: value,
+        rowText: value
+      }));
+      context.detected.hasStudentTable = true;
+      context.detected.candidateTable = 'lista acessível/role';
+      context.detected.candidateRows = candidates.length;
     }
   }
 
+  context.detected.studentCount = context.students.length;
   chrome.runtime.sendMessage({ type: 'MIMESIS_SIAP_CONTEXT', payload: context });
 })();
