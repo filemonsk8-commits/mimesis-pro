@@ -9,7 +9,7 @@ const fields = [
 ];
 function show(context) {
   if (!context) {
-    status.textContent = 'Abra uma página do SIAP para iniciar a leitura.';
+    status.textContent = 'Aguardando nova leitura do SIAP. Atualize a página e abra novamente o assistente.';
     details.innerHTML = '';
     return;
   }
@@ -50,7 +50,14 @@ document.getElementById('refresh').addEventListener('click', async () => {
     status.textContent = 'Abra o SIAP nesta aba para atualizar a leitura.';
     return;
   }
-  chrome.tabs.reload(tab.id);
-  status.textContent = 'Página atualizada. Abra novamente o assistente após o carregamento.';
+  status.textContent = 'Limpando captura anterior e preparando nova leitura…';
+  chrome.runtime.sendMessage({type:'MIMESIS_CLEAR_CONTEXT'}, () => {
+    if (chrome.runtime.lastError) {
+      status.textContent = 'Não foi possível limpar a captura anterior. Atualize a extensão em chrome://extensions.';
+      return;
+    }
+    chrome.tabs.reload(tab.id);
+    status.textContent = 'Captura anterior removida. Aguarde o SIAP carregar e abra novamente o assistente.';
+  });
 });
 load();
