@@ -1,0 +1,39 @@
+'use strict';
+const status = document.getElementById('status');
+const details = document.getElementById('details');
+const fields = [
+  ['Escola','school'],['Turma','className'],['Série/ano','grade'],
+  ['Turno','shift'],['Disciplina','subject'],['Bimestre','term'],
+  ['Avaliação','evaluation']
+];
+function show(context) {
+  if (!context) {
+    status.textContent = 'Abra uma página do SIAP para iniciar a leitura.';
+    details.innerHTML = '';
+    return;
+  }
+  status.textContent = context.detected?.hasSiapText
+    ? (context.detected.hasStudentTable ? 'Página reconhecida · lista de estudantes encontrada' : 'Página do SIAP reconhecida · lista não identificada')
+    : 'A página foi lida, mas ainda não foi possível confirmar que é do SIAP.';
+  details.innerHTML = fields.map(([label,key]) =>
+    '<div class="item"><b>'+label+'</b>'+(context[key] || '<span class="muted">Não identificado automaticamente</span>')+'</div>'
+  ).join('') +
+  '<div class="item"><b>Estudantes detectados</b>'+(context.students?.length || 0)+'</div>' +
+  '<div class="item"><b>Captura</b>'+(context.capturedAt ? new Date(context.capturedAt).toLocaleString('pt-BR') : '—')+'</div>';
+}
+function load() {
+  chrome.runtime.sendMessage({type:'MIMESIS_GET_CONTEXT'}, response => {
+    if (chrome.runtime.lastError) { status.textContent = 'Não foi possível consultar a extensão.'; return; }
+    show(response?.context || null);
+  });
+}
+document.getElementById('refresh').addEventListener('click', async () => {
+  const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
+  if (!tab?.id || !tab.url?.startsWith('https://siap.educacao.go.gov.br/')) {
+    status.textContent = 'Abra o SIAP nesta aba para atualizar a leitura.';
+    return;
+  }
+  chrome.tabs.reload(tab.id);
+  status.textContent = 'Página atualizada. Abra novamente o assistente após o carregamento.';
+});
+load();
