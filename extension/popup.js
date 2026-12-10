@@ -24,6 +24,7 @@ function show(context) {
   '<div class="item"><b>Linhas da lista candidata</b>'+(context.detected?.candidateRows ?? '—')+'</div>' +
   '<div class="item"><b>Mapeamento específico da tela</b>'+(context.detected?.siapPageMap ? 'NotasModeloEdicao.aspx' : 'Não aplicado')+'</div>' +
   '<div class="item"><b>Ano letivo / semestre</b>'+[context.detected?.academicYear,context.detected?.semester].filter(Boolean).join(' / ')+'</div>' +
+  '<div class="item"><b>Composição</b>'+(context.detected?.composition || 'Não identificada')+'</div>' +
   '<div class="item"><b>Origem da lista</b>'+(context.detected?.studentSource || 'Ainda não identificada')+'</div>' +
   '<div class="item"><b>Tipo de lista</b>'+(context.detected?.candidateTable || 'Não localizado')+'</div>' +
   '<div class="item"><b>Quadro de origem</b>'+(context.isTopFrame ? 'Página principal' : 'Quadro interno')+'</div>' +
