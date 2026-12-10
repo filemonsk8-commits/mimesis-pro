@@ -4,7 +4,9 @@ Protótipo inicial de uma plataforma pedagógica independente.
 
 ## Módulos nesta versão
 - Visão geral
-- Planejamento pedagógico
+- Planejamento pedagógico com editor de aulas completas e biblioteca local de lotes
+- Organização por turma, série, componente curricular e bimestre
+- Edição e exclusão de aulas salvas
 - Cadastro de turmas e importação de estudantes por CSV
 - Registro local de frequência
 - Rascunhos de acompanhamento PEI
@@ -16,7 +18,7 @@ Protótipo inicial de uma plataforma pedagógica independente.
 Abra `index.html` em um navegador moderno. Os registros são armazenados no `localStorage` do navegador atual.
 
 ## Limitações importantes
-- Não há backend, autenticação, sincronização entre dispositivos ou banco remoto.
+- O editor e a biblioteca de planejamentos funcionam localmente; ainda não há backend, autenticação, sincronização entre dispositivos ou banco remoto.
 - Não há conexão real com o SIAP nem preenchimento de notas oficiais.
 - Não há leitor óptico de cartões-resposta.
 - O PEI é apenas um rascunho local; não usar para dados pessoais ou sensíveis nesta versão.
@@ -49,3 +51,8 @@ A extensão própria do MÍMESIS PRO está em `extension/` e usa Manifest V3.
 - A extensão ainda não sincroniza com o PWA nem possui backend, autenticação, acesso móvel por QR/código ou envio de resultados.
 - Nenhuma API privada do Planeja.PRO/Gabarito PRO é utilizada.
 - A leitura ainda precisa ser validada no Chrome, com uma turma de teste e sem dados sensíveis.
+
+
+## Planejamento independente
+
+O editor permite registrar título, conteúdos, habilidades BNCC, conteúdo personalizado, metodologia, avaliação e observações. Os registros são agrupados automaticamente em lotes por turma, série, componente e bimestre, com recursos para abrir, editar e excluir aulas. Revisa e LEIA permanecem condicionais: seus catálogos não estão integrados e a interface informa os critérios de disponibilidade sem simular materiais existentes. Não há geração automática por IA nesta etapa.
