@@ -123,32 +123,6 @@
   // Mapeamento específico já confirmado para NotasModeloEdicao.aspx.
   // A tela usa componentes próprios do SIAP, não necessariamente uma tabela HTML.
   if (/^\\/NotasModeloEdicao\\.aspx$/i.test(location.pathname)) {
-    const readControl = suffix => {
-      const el = document.querySelector(
-        '[id="cphFuncionalidade_cphCampos_txt' + suffix + '"], ' +
-        '[id$="cphCampos_txt' + suffix + '"], ' +
-        '[id="ddl' + suffix + '"], [id$="ddl' + suffix + '"]'
-      );
-      if (!el) return '';
-      if (el.tagName === 'SELECT') return clean(el.options?.[el.selectedIndex]?.text || el.value);
-      return clean(el.value || textOf(el));
-    };
-    const readLabel = id => textOf(document.getElementById(id));
-
-    context.school = readLabel('cphFuncionalidade_lblNomeEntidade') ||
-      readLabel('lblNomeEntidade') || context.school;
-    context.grade = readControl('Serie') || context.grade;
-    context.subject = readControl('Disciplina') || context.subject;
-    context.className = readControl('Turma') || context.className;
-    context.shift = readControl('Turno') || context.shift;
-    context.detected.composition = readControl('Composicao');
-    context.term = readControl('Bimestre') || readLabel('lblBimestre') || context.term;
-    context.detected.schoolSource = document.getElementById('lblNomeEntidade') ? 'lblNomeEntidade' : '';
-    context.detected.userLabelPresent = !!document.getElementById('lblNomeUsuario');
-    context.detected.schoolLabelPresent = !!document.getElementById('lblNomeEntidade');
-    context.detected.academicYear = readControl('AnoBase');
-    context.detected.semester = readControl('Semestre');
-
     // Estrutura confirmada em diagnóstico anterior do SIAP (01/12/2026):
     // 43 alunos em .item .aluno; notas em duas .listaDeNotas separadas.
     const studentNodes = [...document.querySelectorAll('.item .aluno')].filter(visible);
