@@ -1,4 +1,4 @@
-const CACHE='mimesis-pro-shell-v1';
+const CACHE='mimesis-pro-shell-v2';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./app/app.js','./app/styles.css','./assets/icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
