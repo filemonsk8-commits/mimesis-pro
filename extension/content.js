@@ -8,7 +8,7 @@
   if (window.__MIMESIS_SIAP_READER__) return;
   window.__MIMESIS_SIAP_READER__ = true;
 
-  const clean = value => String(value || '').replace(/\\s+/g, ' ').trim();
+  const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
   const visible = el => !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
   const textOf = el => clean(el?.innerText || el?.textContent || '');
   const labels = [...document.querySelectorAll('label, th, dt, .label, .form-label')]
@@ -27,8 +27,7 @@
     const cell = label.closest('td, th, .form-group, .field, .row') || label.parentElement;
     const control = cell?.querySelector('input, select, textarea');
     if (control) return clean(control.value || control.options?.[control.selectedIndex]?.text);
-    const next = label.nextElementSibling;
-    return textOf(next);
+    return textOf(label.nextElementSibling);
   }
 
   const bodyText = textOf(document.body);
@@ -58,12 +57,11 @@
 
   if (studentTable) {
     context.detected.hasStudentTable = true;
-    const rows = [...studentTable.querySelectorAll('tbody tr')];
-    for (const row of rows) {
+    for (const row of studentTable.querySelectorAll('tbody tr')) {
       const cells = [...row.querySelectorAll('td')].map(textOf);
       if (cells.length < 2) continue;
       context.students.push({
-        number: cells.find(v => /^\\d{1,12}$/.test(v)) || '',
+        number: cells.find(v => /^\d{1,12}$/.test(v)) || '',
         name: cells.find(v => /[A-Za-zÀ-ÿ]{2,}/.test(v)) || cells.join(' · '),
         rowText: cells.join(' | ')
       });
