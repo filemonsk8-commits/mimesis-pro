@@ -1,4 +1,6 @@
 'use strict';
+const versionNode = document.getElementById('version');
+if (versionNode) versionNode.textContent = 'versão ' + chrome.runtime.getManifest().version;
 const status = document.getElementById('status');
 const details = document.getElementById('details');
 const escapeHtml = value => String(value ?? '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
