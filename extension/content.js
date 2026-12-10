@@ -14,6 +14,7 @@
   const norm = value => clean(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
   const isHeader = value => /^(aluno|estudante|nome|matricula|nº|numero|ordem|situacao|status|frequencia)$/i.test(norm(value));
 
+  function captureContext() {
   const labelSelector = 'label, th, dt, .label, .form-label';
   const labels = [...document.querySelectorAll(labelSelector)]
     .filter(visible).map(textOf).filter(Boolean);
@@ -235,5 +236,45 @@
   }));
 
   context.detected.studentCount = context.students.length;
-  chrome.runtime.sendMessage({ type: 'MIMESIS_SIAP_CONTEXT', payload: context });
+  const signature = JSON.stringify({
+    page: context.page,
+    students: context.students.map(student => [student.number, student.name, student.situationCode, student.blocked]),
+    detected: {
+      tableCount: context.detected.tableCount,
+      studentCount: context.detected.studentCount,
+      noteFieldCount: context.detected.noteFieldCount,
+      noteGroups: context.detected.noteGroups,
+      candidateRows: context.detected.candidateRows,
+      domCounts: context.detected.domCounts
+    }
+  });
+  if (signature !== window.__MIMESIS_LAST_SIGNATURE__) {
+    window.__MIMESIS_LAST_SIGNATURE__ = signature;
+    chrome.runtime.sendMessage({ type: 'MIMESIS_SIAP_CONTEXT', payload: context });
+  }
+  return signature;
+  }
+
+  // O SIAP pode montar alunos e campos depois do document_idle (AJAX/JavaScript).
+  // Observa alterações por tempo limitado e refaz a leitura quando o DOM mudar.
+  let debounceId = null;
+  let observer = null;
+  const run = () => {
+    try { captureContext(); } catch (error) {
+      console.warn('[MÍMESIS] Falha ao ler estrutura do SIAP:', error);
+    }
+  };
+  run();
+  observer = new MutationObserver(() => {
+    clearTimeout(debounceId);
+    debounceId = setTimeout(run, 300);
+  });
+  if (document.documentElement) {
+    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+    setTimeout(() => {
+      observer?.disconnect();
+      observer = null;
+      clearTimeout(debounceId);
+    }, 45000);
+  }
 })();
