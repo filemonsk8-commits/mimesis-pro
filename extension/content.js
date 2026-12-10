@@ -112,7 +112,11 @@
       tableCount: document.querySelectorAll('table').length,
       candidateTable: '',
       candidateRows: 0,
-      frameCount: window.frames.length
+      frameCount: window.frames.length,
+      isTopFrame: window === window.top,
+      frameUrl: location.href,
+      iframeCount: document.querySelectorAll('iframe').length,
+      iframeSources: [...document.querySelectorAll('iframe')].map(frame => { try { return new URL(frame.src, location.href).host; } catch { return 'origem não identificada'; } }).slice(0, 10)
     }
   };
 
