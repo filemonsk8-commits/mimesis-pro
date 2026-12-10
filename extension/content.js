@@ -141,6 +141,7 @@
     context.subject = readControl('Disciplina') || context.subject;
     context.className = readControl('Turma') || context.className;
     context.shift = readControl('Turno') || context.shift;
+    context.detected.composition = readControl('Composicao');
     context.term = readControl('Bimestre') || readLabel('lblBimestre') || context.term;
     context.detected.schoolSource = document.getElementById('lblNomeEntidade') ? 'lblNomeEntidade' : '';
     context.detected.userLabelPresent = !!document.getElementById('lblNomeUsuario');
