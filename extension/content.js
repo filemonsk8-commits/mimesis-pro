@@ -149,15 +149,18 @@
     context.detected.academicYear = readControl('AnoBase');
     context.detected.semester = readControl('Semestre');
 
-    const studentNodes = [...document.querySelectorAll('.item[data-matricula] .aluno')].filter(visible);
-    const mappedStudents = studentNodes.map(node => {
-      const item = node.closest('.item[data-matricula]') || node.parentElement;
+    // Estrutura confirmada em diagnóstico anterior do SIAP (01/12/2026):
+    // 43 alunos em .item .aluno; notas em duas .listaDeNotas separadas.
+    const studentNodes = [...document.querySelectorAll('.item .aluno')].filter(visible);
+    const mappedStudents = studentNodes.map((node, index) => {
+      const item = node.closest('.item');
       const raw = textOf(node);
       const match = raw.match(/^\\s*(\\d+)\\s*[-–]\\s*(.+?)\\s*$/);
       return {
         number: clean(item?.getAttribute('data-matricula') || (match ? match[1] : '')),
         name: clean(match ? match[2] : raw),
         rowText: raw,
+        position: index,
         situationCode: item?.getAttribute('data-codigosituacao') || '',
         blocked: item?.getAttribute('data-bloqueado') || '',
         situation: item?.getAttribute('data-descricaosituacao') || ''
@@ -167,10 +170,27 @@
     if (mappedStudents.length) {
       context.students = mappedStudents.slice(0, 500);
       context.detected.hasStudentTable = true;
-      context.detected.candidateTable = '.item[data-matricula] .aluno';
+      context.detected.candidateTable = '.item .aluno';
       context.detected.candidateRows = mappedStudents.length;
-      context.detected.studentSource = 'seletor SIAP confirmado';
+      context.detected.studentSource = 'mapeamento SIAP anterior: .item .aluno';
     }
+
+    const noteLists = [...document.querySelectorAll('.listaDeNotas')].filter(visible);
+    context.detected.noteGroups = noteLists.map((list, groupIndex) => {
+      const items = [...list.querySelectorAll(':scope > .item')];
+      const fields = [...list.querySelectorAll('input.seeTextField')];
+      return {
+        groupIndex,
+        listClass: typeof list.className === 'string' ? list.className : '',
+        title: clean(list.querySelector('h1,h2,h3,h4,.titulo,.title')?.textContent || ''),
+        itemCount: items.length,
+        fieldCount: fields.length,
+        itemClass: items[0] && typeof items[0].className === 'string' ? items[0].className : '',
+        fieldClass: fields[0]?.className || ''
+      };
+    });
+    context.detected.noteFieldCount = document.querySelectorAll('input.seeTextField').length;
+    context.detected.studentItemCount = studentNodes.length;
     context.detected.siapPageMap = true;
   }
 
