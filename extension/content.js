@@ -157,6 +157,35 @@
     }
   }
 
+
+  // Diagnóstico estrutural sem copiar nomes, matrículas ou textos dos estudantes.
+  const countVisible = selector => {
+    try { return [...document.querySelectorAll(selector)].filter(visible).length; }
+    catch { return 0; }
+  };
+  const structuralSelectors = [
+    'table','tr','tbody','[role="table"]','[role="grid"]','[role="row"]',
+    'form','input','select','textarea','ul','ol','li',
+    '[id*="grid" i]','[class*="grid" i]','[id*="list" i]','[class*="list" i]',
+    '[id*="aluno" i]','[class*="aluno" i]','[id*="nota" i]','[class*="nota" i]'
+  ];
+  context.detected.domCounts = {};
+  for (const selector of structuralSelectors) {
+    context.detected.domCounts[selector] = countVisible(selector);
+  }
+  context.detected.bodyTextLength = bodyText.length;
+  context.detected.bodyChildCount = document.body?.children?.length || 0;
+  context.detected.structuralCandidates = [...document.querySelectorAll(
+    '[role="table"],[role="grid"],[role="rowgroup"],[id*="grid" i],[class*="grid" i],[id*="list" i],[class*="list" i],[id*="aluno" i],[class*="aluno" i]'
+  )].filter(visible).slice(0, 20).map(el => ({
+    tag: el.tagName.toLowerCase(),
+    id: String(el.id || '').slice(0, 100),
+    className: (typeof el.className === 'string' ? el.className : '').slice(0, 140),
+    role: el.getAttribute('role') || '',
+    childCount: el.children?.length || 0,
+    textLength: textOf(el).length
+  }));
+
   context.detected.studentCount = context.students.length;
   chrome.runtime.sendMessage({ type: 'MIMESIS_SIAP_CONTEXT', payload: context });
 })();
