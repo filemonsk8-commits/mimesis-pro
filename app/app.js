@@ -1,6 +1,8 @@
 'use strict';
 const KEY='mimesis_pro_v1',blank={classes:[],students:[],plans:[],attendance:[],peis:[],assessments:[],keys:[],planLibrary:[]};
-let db;try{db={...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{db={...blank}}\ndb.planLibrary ||= [];\nlet selectedPlanBatch=null, editingPlanId=null;
+let db;try{db={...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{db={...blank}}
+db.planLibrary ||= [];
+let selectedPlanBatch=null, editingPlanId=null;
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db)), $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={inicio:'Visão geral',planejamento:'Planejamento',turmas:'Turmas e alunos',frequencia:'Frequência',pei:'PEI',avaliacoes:'Avaliações',gabarito:'Gabarito e provas',integracao:'Integração SIAP'},classOpts=()=>db.classes.map(c=>({value:c.id,label:c.name}));
 function field(l,n,t='text',x=''){return `<div class="field"><label>${l}</label><input name="${n}" type="${t}" ${x}></div>`}
