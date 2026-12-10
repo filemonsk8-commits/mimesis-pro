@@ -123,14 +123,14 @@
 
   // Mapeamento específico já confirmado para NotasModeloEdicao.aspx.
   // A tela usa componentes próprios do SIAP, não necessariamente uma tabela HTML.
-  if (/^\\/NotasModeloEdicao\\.aspx$/i.test(location.pathname)) {
+  if (/^\/NotasModeloEdicao\.aspx$/i.test(location.pathname)) {
     // Estrutura confirmada em diagnóstico anterior do SIAP (01/12/2026):
     // 43 alunos em .item .aluno; notas em duas .listaDeNotas separadas.
     const studentNodes = [...document.querySelectorAll('.item .aluno')].filter(visible);
     const mappedStudents = studentNodes.map((node, index) => {
       const item = node.closest('.item');
       const raw = textOf(node);
-      const match = raw.match(/^\\s*(\\d+)\\s*[-–]\\s*(.+?)\\s*$/);
+      const match = raw.match(/^\s*(\d+)\s*[-–]\s*(.+?)\s*$/);
       return {
         number: clean(item?.getAttribute('data-matricula') || (match ? match[1] : '')),
         name: clean(match ? match[2] : raw),
