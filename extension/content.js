@@ -120,6 +120,59 @@
     }
   };
 
+  // Mapeamento específico já confirmado para NotasModeloEdicao.aspx.
+  // A tela usa componentes próprios do SIAP, não necessariamente uma tabela HTML.
+  if (/^\\/NotasModeloEdicao\\.aspx$/i.test(location.pathname)) {
+    const readControl = suffix => {
+      const el = document.querySelector(
+        '[id="cphFuncionalidade_cphCampos_txt' + suffix + '"], ' +
+        '[id$="cphCampos_txt' + suffix + '"], ' +
+        '[id="ddl' + suffix + '"], [id$="ddl' + suffix + '"]'
+      );
+      if (!el) return '';
+      if (el.tagName === 'SELECT') return clean(el.options?.[el.selectedIndex]?.text || el.value);
+      return clean(el.value || textOf(el));
+    };
+    const readLabel = id => textOf(document.getElementById(id));
+
+    context.school = readLabel('cphFuncionalidade_lblNomeEntidade') ||
+      readLabel('lblNomeEntidade') || context.school;
+    context.grade = readControl('Serie') || context.grade;
+    context.subject = readControl('Disciplina') || context.subject;
+    context.className = readControl('Turma') || context.className;
+    context.shift = readControl('Turno') || context.shift;
+    context.term = readControl('Bimestre') || readLabel('lblBimestre') || context.term;
+    context.detected.schoolSource = document.getElementById('lblNomeEntidade') ? 'lblNomeEntidade' : '';
+    context.detected.userLabelPresent = !!document.getElementById('lblNomeUsuario');
+    context.detected.schoolLabelPresent = !!document.getElementById('lblNomeEntidade');
+    context.detected.academicYear = readControl('AnoBase');
+    context.detected.semester = readControl('Semestre');
+
+    const studentNodes = [...document.querySelectorAll('.item[data-matricula] .aluno')].filter(visible);
+    const mappedStudents = studentNodes.map(node => {
+      const item = node.closest('.item[data-matricula]') || node.parentElement;
+      const raw = textOf(node);
+      const match = raw.match(/^\\s*(\\d+)\\s*[-–]\\s*(.+?)\\s*$/);
+      return {
+        number: clean(item?.getAttribute('data-matricula') || (match ? match[1] : '')),
+        name: clean(match ? match[2] : raw),
+        rowText: raw,
+        situationCode: item?.getAttribute('data-codigosituacao') || '',
+        blocked: item?.getAttribute('data-bloqueado') || '',
+        situation: item?.getAttribute('data-descricaosituacao') || ''
+      };
+    }).filter(student => student.name);
+
+    if (mappedStudents.length) {
+      context.students = mappedStudents.slice(0, 500);
+      context.detected.hasStudentTable = true;
+      context.detected.candidateTable = '.item[data-matricula] .aluno';
+      context.detected.candidateRows = mappedStudents.length;
+      context.detected.studentSource = 'seletor SIAP confirmado';
+    }
+    context.detected.siapPageMap = true;
+  }
+
   const tables = [...document.querySelectorAll('table')].filter(visible);
   const parsed = tables.map(parseTable).filter(Boolean)
     .sort((a, b) => b.students.length - a.students.length);
