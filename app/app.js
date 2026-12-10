@@ -17,7 +17,7 @@ if(v==='turmas'){r.innerHTML=card('Cadastrar turma',`<form id="cf">${field('Nome
 
 if(v==='planejamento'){
 const existing=editingPlanId?db.plans.find(p=>p.id===editingPlanId):null;
-const val=(k,d='')=>esc(existing?.[k]??d);
+const val=(k,d='')=>existing?.[k]??d;
 const inp=(label,name,type,value)=>'<div class="field"><label>'+label+'</label><input name="'+name+'" type="'+type+'" value="'+esc(value||'')+'"></div>';
 const area=(label,name,value)=>'<div class="field full"><label>'+label+'</label><textarea name="'+name+'">'+esc(value||'')+'</textarea></div>';
 const batchRows=db.planLibrary.slice().sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt))).map(b=>'<tr><td>'+esc(b.subject)+'</td><td>'+esc(b.serieAno||'—')+'</td><td>'+esc(db.classes.find(c=>c.id===b.classId)?.name||b.className||'—')+'</td><td>'+esc(b.term)+'</td><td>'+(b.planIds||[]).length+'</td><td><button class="btn small" data-batch="'+esc(b.id)+'">Abrir lote</button></td></tr>');
