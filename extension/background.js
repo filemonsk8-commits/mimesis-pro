@@ -30,6 +30,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
     return true;
   }
+  if (message?.type === 'MIMESIS_CLEAR_CONTEXT') {
+    chrome.storage.local.remove(KEY).then(() => sendResponse({ ok: true, cleared: true }));
+    return true;
+  }
   if (message?.type === 'MIMESIS_GET_CONTEXT') {
     chrome.storage.local.get(KEY).then(data => sendResponse({ ok: true, context: data[KEY] || null }));
     return true;
