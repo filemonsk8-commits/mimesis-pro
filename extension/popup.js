@@ -26,6 +26,8 @@ function show(context) {
   '<div class="item"><b>Ano letivo / semestre</b>'+[context.detected?.academicYear,context.detected?.semester].filter(Boolean).join(' / ')+'</div>' +
   '<div class="item"><b>Composição</b>'+(context.detected?.composition || 'Não identificada')+'</div>' +
   '<div class="item"><b>Origem da lista</b>'+(context.detected?.studentSource || 'Ainda não identificada')+'</div>' +
+  '<div class="item"><b>Campos de nota identificados</b>'+(context.detected?.noteFieldCount ?? '—')+'</div>' +
+  '<div class="item"><b>Grupos de notas</b><pre style="white-space:pre-wrap;font-size:10px;margin:5px 0">'+escapeHtml(JSON.stringify(context.detected?.noteGroups || [], null, 1))+'</pre></div>' +
   '<div class="item"><b>Tipo de lista</b>'+(context.detected?.candidateTable || 'Não localizado')+'</div>' +
   '<div class="item"><b>Quadro de origem</b>'+(context.isTopFrame ? 'Página principal' : 'Quadro interno')+'</div>' +
   '<div class="item"><b>Endereço do quadro</b>'+(context.frameUrl || context.tabUrl || '—')+'</div>' +
