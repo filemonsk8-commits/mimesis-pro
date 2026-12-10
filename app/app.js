@@ -19,3 +19,14 @@ if(v==='avaliacoes'){r.innerHTML=card('Cadastrar avaliação',`<form id="vf">${f
 if(v==='gabarito'){r.innerHTML=card('Cadastrar gabarito',`<form id="kf">${field('Identificação','name')}${field('Quantidade de questões','count','number','min="1" max="100"')}${sel('Alternativas','range',['A-D','A-E'])}<div class="field full"><label>Respostas corretas (ex.: A,B,C,D)</label><textarea name="answers" required></textarea></div><div class="actions"><button class="btn primary">Salvar gabarito</button></div></form>`)+card('Gabaritos cadastrados',table(['Identificação','Questões','Chave'],db.keys.map(k=>`<tr><td>${esc(k.name)}</td><td>${esc(k.count)}</td><td>${esc(k.answers.join(', '))}</td></tr>`)))+'<div class="notice">Leitura de cartão-resposta por câmera, reconhecimento de marcações e cálculo automático ainda não foram implementados.</div>';$('#kf').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));db.keys.push({id:crypto.randomUUID(),name:f.name,count:f.count,range:f.range,answers:f.answers.split(/[\s,;]+/).filter(Boolean).map(x=>x.toUpperCase())});save();render(v)};return}
 if(v==='integracao'){r.innerHTML=card('Integração SIAP','<div class="notice">Status: <strong>não conectada</strong><br>Esta tela é estrutural. Não acessa o SIAP, não lê credenciais, não preenche campos e não salva notas oficiais.</div><p class="hint">Integração futura com autorização, validação e conferência do professor.</p>')}}
 show('inicio');
+
+
+// PWA: instalação, conexão e atualização do aplicativo.
+let installPrompt=null;
+const installButton=document.getElementById('install-app');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.hidden=false});
+if(installButton)installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});
+window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true});
+function updateConnection(){const online=navigator.onLine;const label=document.getElementById('connection-label');const dot=document.getElementById('connection-dot');if(label)label.textContent=online?'Conectado · dados locais':'Offline · dados locais';if(dot)dot.style.background=online?'var(--ok)':'var(--danger)'}
+window.addEventListener('online',updateConnection);window.addEventListener('offline',updateConnection);updateConnection();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Service worker indisponível:',error)))}
