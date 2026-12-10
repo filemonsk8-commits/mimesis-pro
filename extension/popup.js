@@ -1,6 +1,7 @@
 'use strict';
 const status = document.getElementById('status');
 const details = document.getElementById('details');
+const escapeHtml = value => String(value ?? '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
 const fields = [
   ['Escola','school'],['Turma','className'],['Série/ano','grade'],
   ['Turno','shift'],['Disciplina','subject'],['Bimestre','term'],
@@ -27,8 +28,8 @@ function show(context) {
   '<div class="item"><b>Quadros internos detectados</b>'+(context.detected?.iframeCount ?? context.detected?.frameCount ?? '—')+'</div>' +
   '<div class="item"><b>Origens dos quadros</b>'+(context.detected?.iframeSources?.join(', ') || 'Nenhuma identificada')+'</div>' +
   '<div class="item"><b>Texto visível na página (caracteres)</b>'+(context.detected?.bodyTextLength ?? '—')+'</div>' +
-  '<div class="item"><b>Elementos estruturais</b><pre style="white-space:pre-wrap;font-size:10px;margin:5px 0">'+JSON.stringify(context.detected?.domCounts || {}, null, 1)+'</pre></div>' +
-  '<div class="item"><b>Contêineres candidatos (sem dados dos alunos)</b><pre style="white-space:pre-wrap;font-size:10px;margin:5px 0">'+JSON.stringify(context.detected?.structuralCandidates || [], null, 1)+'</pre></div>' +
+  '<div class="item"><b>Elementos estruturais</b><pre style="white-space:pre-wrap;font-size:10px;margin:5px 0">'+escapeHtml(JSON.stringify(context.detected?.domCounts || {}, null, 1))+'</pre></div>' +
+  '<div class="item"><b>Contêineres candidatos (sem dados dos alunos)</b><pre style="white-space:pre-wrap;font-size:10px;margin:5px 0">'+escapeHtml(JSON.stringify(context.detected?.structuralCandidates || [], null, 1))+'</pre></div>' +
   '<div class="item"><b>Captura</b>'+(context.capturedAt ? new Date(context.capturedAt).toLocaleString('pt-BR') : '—')+'</div>';
 }
 function load() {
