@@ -19,6 +19,9 @@ function show(context) {
     '<div class="item"><b>'+label+'</b>'+(context[key] || '<span class="muted">Não identificado automaticamente</span>')+'</div>'
   ).join('') +
   '<div class="item"><b>Estudantes detectados</b>'+(context.students?.length || 0)+'</div>' +
+  '<div class="item"><b>Tabelas visíveis</b>'+(context.detected?.tableCount ?? '—')+'</div>' +
+  '<div class="item"><b>Linhas da lista candidata</b>'+(context.detected?.candidateRows ?? '—')+'</div>' +
+  '<div class="item"><b>Tipo de lista</b>'+(context.detected?.candidateTable || 'Não localizado')+'</div>' +
   '<div class="item"><b>Captura</b>'+(context.capturedAt ? new Date(context.capturedAt).toLocaleString('pt-BR') : '—')+'</div>';
 }
 function load() {
