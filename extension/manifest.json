@@ -1,10 +1,16 @@
 {
   "manifest_version": 3,
   "name": "MÍMESIS PRO · Assistente SIAP",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Conecta o SIAP ao ambiente MÍMESIS PRO com leitura assistida e conferência do professor.",
-  "permissions": ["storage", "activeTab", "tabs"],
-  "host_permissions": ["https://siap.educacao.go.gov.br/*"],
+  "permissions": [
+    "storage",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://siap.educacao.go.gov.br/*"
+  ],
   "action": {
     "default_title": "MÍMESIS PRO",
     "default_popup": "popup.html"
@@ -12,10 +18,16 @@
   "background": {
     "service_worker": "background.js"
   },
-  "content_scripts": [{
-    "matches": ["https://siap.educacao.go.gov.br/*"],
-    "js": ["content.js"],
-    "run_at": "document_idle",
-    "all_frames": true
-  }]
+  "content_scripts": [
+    {
+      "matches": [
+        "https://siap.educacao.go.gov.br/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
 }
