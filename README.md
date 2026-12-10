@@ -20,5 +20,6 @@ Abra `index.html` em um navegador moderno. Os registros são armazenados no `loc
 - Não há conexão real com o SIAP nem preenchimento de notas oficiais.
 - Não há leitor óptico de cartões-resposta.
 - O PEI é apenas um rascunho local; não usar para dados pessoais ou sensíveis nesta versão.
-- O manifesto PWA está presente, mas service worker, cache offline e instalação ainda precisam ser implementados e testados.
+- PWA: manifesto, service worker, cache dos arquivos essenciais, indicador de conexão e botão de instalação implementados nesta etapa.
+- A instalação depende de hospedagem HTTPS (por exemplo, GitHub Pages) e de suporte do navegador. O cache offline mantém a interface disponível, mas os dados continuam locais no dispositivo.
 - Testes realizados até aqui: validação sintática do JavaScript; testes completos em navegador ainda pendentes.
