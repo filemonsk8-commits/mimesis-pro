@@ -3,6 +3,15 @@
   'use strict';
   const SUPABASE_URL = 'https://khhtzpxdruhwujshgzff.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_9PJdpTeMGORljCaQUzDeiw_Gu_Auw48';
+  if (!window.supabase?.createClient) {
+    const gate = document.getElementById('auth-gate');
+    const offline = document.getElementById('auth-offline');
+    const status = document.getElementById('auth-status');
+    if (gate) gate.hidden = false;
+    if (status) status.textContent = 'Biblioteca de acesso remoto indisponível. Conecte-se à internet ou continue no modo local.';
+    offline?.addEventListener('click', () => { gate.hidden = true; document.body.classList.remove('auth-locked'); });
+    return;
+  }
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
