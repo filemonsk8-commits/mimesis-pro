@@ -5,9 +5,24 @@
 <meta name="theme-color" content="#101a2c"><title>MÍMESIS PRO</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="app/styles.css">
 </head>
-<body>
+<body class="auth-locked">
+<div id="auth-gate" class="auth-gate">
+  <section class="auth-card">
+    <div class="brand-mark auth-mark">M</div>
+    <span class="eyebrow">ACESSO SEGURO</span>
+    <h1>Entrar no MÍMESIS PRO</h1>
+    <p class="muted">Use o mesmo e-mail nos seus dispositivos para sincronizar turmas, estudantes, planejamentos, avaliações e gabaritos.</p>
+    <label for="auth-email">E-mail</label>
+    <input id="auth-email" type="email" autocomplete="email" placeholder="seu@email.com">
+    <button id="auth-send" class="btn primary">Enviar link de acesso</button>
+    <button id="auth-offline" class="btn">Continuar somente neste dispositivo</button>
+    <p id="auth-status" class="auth-status" role="status">O acesso remoto é opcional. Seus dados locais serão preservados.</p>
+  </section>
+</div>
 <aside class="sidebar"><div class="brand"><span class="brand-mark">M</span><div><b>MÍMESIS</b><small>PRO · AMBIENTE PEDAGÓGICO</small></div></div>
 <nav id="nav"><button class="active" data-view="inicio">Visão geral</button><button data-view="planejamento">Planejamento</button><button data-view="turmas">Turmas e alunos</button><button data-view="frequencia">Frequência</button><button data-view="pei">PEI</button><button data-view="avaliacoes">Avaliações</button><button data-view="gabarito">Gabarito e provas</button><button data-view="integracao">Integração SIAP</button></nav><div class="sidebar-foot">Projeto independente · versão inicial</div></aside>
-<main><header><div><span class="eyebrow">CENTRAL DO PROFESSOR</span><h1 id="page-title">Visão geral</h1></div><div class="profile"><span id="connection-dot" class="status-dot"></span><span id="connection-label">Verificando conexão</span> <button id="install-app" class="btn" hidden>Instalar aplicativo</button></div></header>
+<main><header><div><span class="eyebrow">CENTRAL DO PROFESSOR</span><h1 id="page-title">Visão geral</h1></div><div class="profile"><span id="connection-dot" class="status-dot"></span><span id="connection-label">Verificando conexão</span> <span id="account-label" class="account-label"></span> <button id="sync-now" class="btn" hidden>Sincronizar</button> <button id="auth-signout" class="btn" hidden>Sair</button> <button id="install-app" class="btn" hidden>Instalar aplicativo</button></div></header>
 <section id="view" aria-live="polite"></section><footer>MÍMESIS PRO · Dados armazenados neste navegador nesta versão inicial.</footer></main>
-<script src="app/app.js"></script></body></html>
+<script src="app/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app/auth.js"></script></body></html>
