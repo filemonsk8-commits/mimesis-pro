@@ -56,3 +56,30 @@ A extensão própria do MÍMESIS PRO está em `extension/` e usa Manifest V3.
 ## Planejamento independente
 
 O editor permite registrar título, conteúdos, habilidades BNCC, conteúdo personalizado, metodologia, avaliação e observações. Os registros são agrupados automaticamente em lotes por turma, série, componente e bimestre, com recursos para abrir, editar e excluir aulas. Revisa e LEIA permanecem condicionais: seus catálogos não estão integrados e a interface informa os critérios de disponibilidade sem simular materiais existentes. Não há geração automática por IA nesta etapa.
+
+
+## Conta e sincronização entre dispositivos — etapa inicial
+
+- Projeto Supabase independente: `mimesis-pro`, região São Paulo (`sa-east-1`).
+- Autenticação por link enviado ao e-mail; cada dispositivo deve entrar com o mesmo endereço.
+- O armazenamento remoto usa a tabela `sync_records`, com políticas RLS vinculadas ao usuário autenticado.
+- A primeira sincronização preserva os registros locais e combina os registros remotos por identificador e data de atualização.
+- Turmas, estudantes, planejamentos, lotes, frequência, avaliações e gabaritos entram na sincronização.
+- Rascunhos de PEI continuam somente no dispositivo nesta etapa, até concluir controles específicos de privacidade.
+- O modo local continua disponível sem login; sair da conta não apaga os dados locais.
+- A extensão Chrome ainda não está conectada à nuvem; isso será feito depois da validação do login e sincronização do PWA.
+
+### Configuração pendente no painel Supabase
+
+Em **Authentication → URL Configuration**, incluir como URL de redirecionamento:
+`https://filemonsk8-commits.github.io/mimesis-pro/`
+
+Conferir também se o provedor **Email** está habilitado. O projeto usa link de acesso por e-mail nesta primeira entrega. A configuração de SMTP próprio poderá melhorar a entrega e o domínio das mensagens.
+
+### Segurança e limites
+
+- Todas as tabelas públicas do banco estão com RLS habilitado.
+- A sincronização usa chave publicável no navegador; nenhuma chave secreta ou service-role foi incluída no repositório.
+- Os registros remotos são isolados pelo identificador do usuário autenticado.
+- Não enviar informações médicas, documentos pessoais ou dados sensíveis de estudantes nesta etapa.
+- A integração SIAP permanece em leitura e preparação; o salvamento oficial continua manual.
