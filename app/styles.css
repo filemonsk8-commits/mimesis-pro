@@ -2,3 +2,8 @@
 
 /* Editor e biblioteca de planejamentos */
 .inline-actions{display:flex;gap:6px;flex-wrap:wrap}.btn.small{padding:6px 9px;font-size:12px}.btn.danger{background:#3a202b;border-color:#75414a}.field textarea{line-height:1.5}.card .hint{margin-top:-5px;margin-bottom:15px}
+
+/* Autenticação e sincronização em nuvem */
+.auth-gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(5,10,19,.94);backdrop-filter:blur(8px)}
+.auth-gate[hidden]{display:none}.auth-card{width:min(100%,460px);display:grid;gap:13px;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 22px 80px #0008}.auth-card h1{font-size:25px;margin:0}.auth-card p{line-height:1.55;margin:0}.auth-mark{margin-bottom:3px}.auth-card .btn{width:100%;padding:12px}.auth-status{font-size:12px;color:var(--cyan);min-height:36px}.auth-status[data-error="true"]{color:#ff9ca4}.account-label{color:var(--cyan);margin:0 5px;font-size:11px}.profile{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.auth-locked main,.auth-locked .sidebar{filter:blur(2px);pointer-events:none;user-select:none}
+@media(max-width:850px){.auth-card{padding:22px}.profile{justify-content:flex-start;gap:5px}.account-label{display:none}}
