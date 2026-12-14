@@ -133,6 +133,8 @@
     if (signout) signout.hidden = true;
     if (syncButton) syncButton.hidden = true;
     if (profileLabel) profileLabel.textContent = 'Somente neste dispositivo';
+    gate.hidden = false;
+    document.body.classList.add('auth-locked');
     message('Sessão encerrada. Os dados locais deste aparelho foram mantidos.');
   });
   syncButton?.addEventListener('click', () => synchronize().catch(error => message(error.message, true)));
