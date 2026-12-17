@@ -43,12 +43,12 @@ A extensão própria do MÍMESIS PRO está em `extension/` e usa Manifest V3.
 - Detecta a página do SIAP.
 - Tenta identificar escola, turma, série/ano, turno, disciplina, bimestre e avaliação a partir dos rótulos visíveis.
 - Tenta localizar uma tabela de estudantes e ler número/nome.
-- Guarda a última leitura no armazenamento local da extensão e mostra um resumo no popup.
+- Guarda a última leitura no armazenamento local da extensão e mostra um resumo no popup.\n- Envia a captura para a tabela `siap_sync_logs` do Supabase somente após confirmação explícita no popup.\n- Usa a sessão autenticada do PWA por uma ponte restrita à origem oficial do MÍMESIS PRO.\n- Permite conferir e importar a turma e a lista de estudantes na tela **Integração SIAP** do PWA; a importação entra na sincronização normal da conta.
 
 ### Limites desta etapa
 - Leitura somente de consulta: não altera campos, não marca frequência e não salva notas.
 - A estrutura das páginas do SIAP pode variar; os seletores e regras de leitura precisarão ser ajustados com base em uma página real.
-- A extensão ainda não sincroniza com o PWA nem possui backend, autenticação, acesso móvel por QR/código ou envio de resultados.
+- A leitura do SIAP e o envio manual de capturas estão implementados; o teste real no Chrome/SIAP e o teste ponta a ponta com uma conta autenticada ainda estão pendentes.\n- A extensão depende de o PWA estar aberto e autenticado ao menos uma vez após a instalação/atualização, para compartilhar a sessão com a ponte da extensão. Se necessário, recarregue a página do PWA.\n- A captura fica na tabela `siap_sync_logs`, isolada por RLS. A lista só entra em Turmas e alunos depois de conferência e clique em importar no PWA.
 - Nenhuma API privada do Planeja.PRO/Gabarito PRO é utilizada.
 - A leitura ainda precisa ser validada no Chrome, com uma turma de teste e sem dados sensíveis.
 
@@ -105,3 +105,26 @@ Opcionalmente, configure `OPENAI_MODEL` para substituir o padrão `gpt-4.1-mini`
 - Interface oferece **Gerar com IA** e **Montar rascunho local**.
 - A chave de API ainda precisa ser cadastrada pelo responsável da conta no painel Supabase.
 - A geração real e os custos da API ainda não foram testados; não inserir dados pessoais de estudantes no formulário.
+
+
+## Integração SIAP — versão 0.2.0
+
+### Fluxo de uso
+
+1. Atualize a pasta `extension` deste repositório e recarregue a extensão em `chrome://extensions`.
+2. Abra o PWA MÍMESIS PRO, entre com sua conta e recarregue a página para ativar a ponte de sessão.
+3. Abra o SIAP em outra aba do mesmo perfil do Chrome.
+4. Abra o popup da extensão e confira escola, turma, componente e quantidade de estudantes.
+5. Clique em **Enviar captura para minha conta** e confirme o envio.
+6. No PWA, abra **Integração SIAP**, atualize as capturas e confira a lista.
+7. Clique em **Conferir e importar turma** somente depois de validar os dados.
+
+### Limites e segurança
+
+- A extensão não lê nem solicita senha do SIAP.
+- O envio é manual; nomes e matrículas só são enviados após a confirmação do professor.
+- A sessão do MÍMESIS é compartilhada somente entre a origem oficial do PWA e a extensão instalada.
+- A captura é armazenada em `siap_sync_logs`, com RLS por usuário autenticado.
+- A importação cria registros na biblioteca MÍMESIS e não grava nada no SIAP.
+- Não há clique automático em salvar, preenchimento de notas ou alteração de registros oficiais.
+- A leitura de telas reais do SIAP, incluindo variações de turma e iframe, precisa ser validada no Chrome com dados de teste.
