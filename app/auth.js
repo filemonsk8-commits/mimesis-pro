@@ -38,21 +38,8 @@
     document.body.classList.remove('auth-locked');
     if (profileLabel) profileLabel.textContent = 'Somente neste dispositivo';
   }
-  function bridgeSession(session) {
-    if (!session?.access_token || !session?.refresh_token) return;
-    window.postMessage({
-      type: 'MIMESIS_SESSION_BRIDGE',
-      session: {
-        access_token: session.access_token,
-        refresh_token: session.refresh_token,
-        expires_at: session.expires_at || 0,
-        token_type: session.token_type || 'bearer'
-      }
-    }, location.origin);
-  }
-  function enterCloudMode(currentUser, session) {
+  function enterCloudMode(currentUser) {
     user = currentUser;
-    bridgeSession(session);
     gate.hidden = true;
     document.body.classList.remove('auth-locked');
     if (profileLabel) profileLabel.textContent = currentUser.email || 'Conta conectada';
@@ -143,7 +130,6 @@
     const { error } = await client.auth.signOut();
     if (error) { message(error.message, true); return; }
     user = null;
-    window.postMessage({ type: 'MIMESIS_SESSION_CLEAR' }, location.origin);
     if (signout) signout.hidden = true;
     if (syncButton) syncButton.hidden = true;
     if (profileLabel) profileLabel.textContent = 'Somente neste dispositivo';
@@ -159,7 +145,7 @@
   });
 
   client.auth.onAuthStateChange((_event, session) => {
-    if (session?.user) enterCloudMode(session.user, session);
+    if (session?.user) enterCloudMode(session.user);
     else if (!user) {
       gate.hidden = false;
       document.body.classList.add('auth-locked');
@@ -167,7 +153,7 @@
   });
   client.auth.getSession().then(({ data, error }) => {
     if (error) message(error.message, true);
-    if (data.session?.user) enterCloudMode(data.session.user, data.session);
+    if (data.session?.user) enterCloudMode(data.session.user);
     else {
       gate.hidden = false;
       document.body.classList.add('auth-locked');
