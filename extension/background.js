@@ -127,8 +127,4 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.storage.local.get(CONTEXT_KEY).then(data=>sendResponse({ok:true,context:data[CONTEXT_KEY]||null}));
     return true;
   }
-  if (message?.type === 'MIMESIS_GET_LINK_STATUS') {
-    chrome.storage.local.get(SESSION_KEY).then(data=>sendResponse({connected:!!data[SESSION_KEY]?.refresh_token}));
-    return true;
-  }
 });
