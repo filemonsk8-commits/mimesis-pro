@@ -1,15 +1,17 @@
 {
   "manifest_version": 3,
   "name": "MÍMESIS PRO · Assistente SIAP",
-  "version": "0.1.7",
-  "description": "Conecta o SIAP ao ambiente MÍMESIS PRO com leitura assistida e conferência do professor.",
+  "version": "0.2.0",
+  "description": "Lê dados do SIAP em modo somente leitura e envia capturas autorizadas para sua conta MÍMESIS PRO.",
   "permissions": [
     "storage",
     "activeTab",
     "tabs"
   ],
   "host_permissions": [
-    "https://siap.educacao.go.gov.br/*"
+    "https://siap.educacao.go.gov.br/*",
+    "https://filemonsk8-commits.github.io/mimesis-pro/*",
+    "https://khhtzpxdruhwujshgzff.supabase.co/*"
   ],
   "action": {
     "default_title": "MÍMESIS PRO",
@@ -28,6 +30,15 @@
       ],
       "run_at": "document_idle",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "https://filemonsk8-commits.github.io/mimesis-pro/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_idle"
     }
   ]
 }
