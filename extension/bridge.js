@@ -1,26 +1,26 @@
 'use strict';
 
-/* Ponte restrita: recebe a sessão somente da origem oficial do PWA. */
+/* Lê a sessão diretamente do armazenamento do PWA, no mundo isolado da extensão.
+   O token não é enviado por postMessage nem fica persistido na extensão. */
 (() => {
-  const allowedOrigin = 'https://filemonsk8-commits.github.io';
-  window.addEventListener('message', event => {
-    if (event.source !== window || event.origin !== allowedOrigin) return;
-    const data = event.data;
-    if (!data || !['MIMESIS_SESSION_BRIDGE','MIMESIS_SESSION_CLEAR'].includes(data.type)) return;
-    if (data.type === 'MIMESIS_SESSION_BRIDGE') {
-      const s = data.session || {};
-      if (typeof s.access_token !== 'string' || typeof s.refresh_token !== 'string') return;
-      chrome.runtime.sendMessage({
-        type:'MIMESIS_STORE_SESSION',
+  const STORAGE_KEY = 'sb-khhtzpxdruhwujshgzff-auth-token';
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type !== 'MIMESIS_READ_PWA_SESSION') return;
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) { sendResponse({session:null}); return; }
+      const stored = JSON.parse(raw);
+      const session = stored?.currentSession || stored;
+      if (!session?.access_token) { sendResponse({session:null}); return; }
+      sendResponse({
         session:{
-          access_token:s.access_token,
-          refresh_token:s.refresh_token,
-          expires_at:Number(s.expires_at || 0),
-          token_type:'bearer'
+          access_token:session.access_token,
+          refresh_token:session.refresh_token || '',
+          expires_at:Number(session.expires_at || 0)
         }
       });
-    } else {
-      chrome.runtime.sendMessage({type:'MIMESIS_CLEAR_SESSION'});
+    } catch {
+      sendResponse({session:null});
     }
   });
 })();
