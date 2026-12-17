@@ -50,7 +50,52 @@ if(v==='frequencia'){r.innerHTML=card('Registro de frequência',`<form id="af">$
 if(v==='pei'){r.innerHTML=card('Rascunho de acompanhamento individual',`<form id="if">${field('Estudante','student')}${field('Turma','className')}<div class="field full"><label>Potencialidades</label><textarea name="strengths"></textarea></div><div class="field full"><label>Necessidades de apoio</label><textarea name="needs"></textarea></div><div class="field full"><label>Estratégias pedagógicas</label><textarea name="strategies"></textarea></div><div class="field full"><label>Objetivos / acompanhamento</label><textarea name="goals"></textarea></div><div class="actions"><button class="btn primary">Salvar rascunho</button></div></form>`)+card('Rascunhos',table(['Estudante','Turma','Objetivos'],db.peis.map(p=>`<tr><td>${esc(p.student)}</td><td>${esc(p.className)}</td><td>${esc(p.goals)}</td></tr>`)));$('#if').onsubmit=e=>{e.preventDefault();db.peis.push({id:crypto.randomUUID(),...Object.fromEntries(new FormData(e.target))});save();render(v)};return}
 if(v==='avaliacoes'){r.innerHTML=card('Cadastrar avaliação',`<form id="vf">${field('Nome da avaliação','name')}${sel('Turma','classId',classOpts())}${field('Quantidade de questões','questions','number','min="1"')}${field('Valor total','value','number','min="0" step="0.1"')}<div class="actions"><button class="btn primary">Salvar avaliação</button></div></form>`)+card('Avaliações',table(['Nome','Turma','Questões','Valor'],db.assessments.map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(db.classes.find(c=>c.id===a.classId)?.name||'—')}</td><td>${esc(a.questions)}</td><td>${esc(a.value)}</td></tr>`)));$('#vf').onsubmit=e=>{e.preventDefault();db.assessments.push({id:crypto.randomUUID(),...Object.fromEntries(new FormData(e.target))});save();render(v)};return}
 if(v==='gabarito'){r.innerHTML=card('Cadastrar gabarito',`<form id="kf">${field('Identificação','name')}${field('Quantidade de questões','count','number','min="1" max="100"')}${sel('Alternativas','range',['A-D','A-E'])}<div class="field full"><label>Respostas corretas (ex.: A,B,C,D)</label><textarea name="answers" required></textarea></div><div class="actions"><button class="btn primary">Salvar gabarito</button></div></form>`)+card('Gabaritos cadastrados',table(['Identificação','Questões','Chave'],db.keys.map(k=>`<tr><td>${esc(k.name)}</td><td>${esc(k.count)}</td><td>${esc(k.answers.join(', '))}</td></tr>`)))+'<div class="notice">Leitura de cartão-resposta por câmera, reconhecimento de marcações e cálculo automático ainda não foram implementados.</div>';$('#kf').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));db.keys.push({id:crypto.randomUUID(),name:f.name,count:f.count,range:f.range,answers:f.answers.split(/[\s,;]+/).filter(Boolean).map(x=>x.toUpperCase())});save();render(v)};return}
-if(v==='integracao'){r.innerHTML=card('Integração SIAP','<div class="notice">Status: <strong>não conectada</strong><br>Esta tela é estrutural. Não acessa o SIAP, não lê credenciais, não preenche campos e não salva notas oficiais.</div><p class="hint">Integração futura com autorização, validação e conferência do professor.</p>')}}
+if(v==='integracao'){
+r.innerHTML=card('Integração SIAP','<div class="notice"><strong>Leitura somente de consulta.</strong><br>A extensão lê o contexto da página e envia a captura somente após sua confirmação. A importação cria registros na sua biblioteca MÍMESIS; não altera o SIAP.</div><p class="hint">1. Entre nesta conta MÍMESIS PRO. 2. Abra o SIAP no Chrome com a extensão instalada. 3. Confira a captura no popup e escolha Enviar. 4. Atualize esta tela e importe a turma após conferir os dados.</p><div class="actions"><button class="btn primary" id="load-siap-logs">Atualizar capturas recebidas</button></div><div id="siap-log-status" class="hint">Carregue as capturas da extensão.</div><div id="siap-log-list"></div>');
+const loadLogs=async()=>{
+ const statusNode=$('#siap-log-status'),list=$('#siap-log-list');
+ const client=window.MIMESIS_SUPABASE;
+ if(!client){statusNode.textContent='Entre na conta MÍMESIS PRO para consultar as capturas sincronizadas.';return;}
+ statusNode.textContent='Consultando capturas…';
+ const {data:sessionData}=await client.auth.getSession();
+ if(!sessionData?.session){statusNode.textContent='Entre na conta MÍMESIS PRO para consultar as capturas.';return;}
+ const {data,error}=await client.from('siap_sync_logs').select('id,page_path,status,summary,created_at').order('created_at',{ascending:false}).limit(20);
+ if(error){statusNode.textContent='Não foi possível carregar as capturas: '+error.message;return;}
+ if(!data?.length){statusNode.textContent='Nenhuma captura recebida ainda. Envie uma leitura pelo popup da extensão.';list.innerHTML='';return;}
+ statusNode.textContent=data.length+' captura(s) encontrada(s). Confira antes de importar.';
+ list.innerHTML=data.map(log=>{
+  const c=log.summary?.context||{},students=Array.isArray(c.students)?c.students:[];
+  const imported=!!log.summary?.importedAt;
+  return '<section class="card"><h3>'+esc(c.className||'Turma não identificada')+' · '+esc(c.subject||'Componente não identificado')+'</h3><p class="hint">'+esc(c.school||'Escola não identificada')+' · '+esc(c.grade||'Série não identificada')+' · '+esc(c.term||'Bimestre não identificado')+'</p><p><strong>'+students.length+' estudante(s)</strong> · '+esc(new Date(log.created_at).toLocaleString('pt-BR'))+'</p><p class="hint">Página: '+esc(log.page_path||'—')+' · Situação: '+esc(imported?'Importada':log.status)+'</p><div class="actions">'+(imported?'<span class="hint">Turma já importada nesta conta.</span>':'<button class="btn primary" data-import-siap="'+esc(log.id)+'">Conferir e importar turma</button>')+'</div><details><summary>Conferir lista de estudantes</summary><div class="notice">'+students.map(s=>esc((s.number?s.number+' · ':'')+s.name)).join('<br>')+'</div></details></section>';
+ }).join('');
+ list.querySelectorAll('[data-import-siap]').forEach(button=>button.addEventListener('click',async()=>{
+  const log=data.find(x=>x.id===button.dataset.importSiap);if(!log)return;
+  const c=log.summary?.context||{},students=Array.isArray(c.students)?c.students:[];
+  if(!students.length){statusNode.textContent='A captura não contém estudantes. Não há lista para importar.';return;}
+  const className=String(c.className||'').trim()||[c.grade,c.subject].filter(Boolean).join(' · ')||'Turma importada do SIAP';
+  const school=String(c.school||'').trim();
+  const year=String((log.summary?.academicYear)||new Date().getFullYear());
+  const sourceRef=[school,className,year].join('|').toLocaleLowerCase('pt-BR');
+  let cls=db.classes.find(x=>x.sourceRef===sourceRef);
+  if(!cls){cls={id:crypto.randomUUID(),name:className,year,school,grade:c.grade||'',shift:c.shift||'',subject:c.subject||'',term:c.term||'',source:'siap',sourceRef};db.classes.push(cls);}
+  let added=0;
+  for(const student of students){
+   const number=String(student.number||'').trim(),name=String(student.name||'').trim();
+   if(!name)continue;
+   const exists=db.students.some(x=>x.classId===cls.id&&((number&&String(x.number||'').trim()===number)||(!number&&String(x.name||'').trim().toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'))));
+   if(!exists){db.students.push({id:crypto.randomUUID(),classId:cls.id,number,name,source:'siap',sourceRef:number||name});added++;}
+  }
+  save();
+  const nextSummary={...log.summary,importedAt:new Date().toISOString(),localClassId:cls.id,importedStudentCount:students.length};
+  const {error:updateError}=await client.from('siap_sync_logs').update({status:'reviewed',summary:nextSummary}).eq('id',log.id);
+  if(updateError){statusNode.textContent='A turma foi importada localmente, mas não foi possível atualizar o status remoto: '+updateError.message;return;}
+  statusNode.textContent='Importação concluída: '+className+'. '+added+' estudante(s) novo(s) adicionados; a sincronização da conta será iniciada.';
+  loadLogs();
+ }));
+};
+$('#load-siap-logs').addEventListener('click',loadLogs);
+loadLogs().catch(error=>{$('#siap-log-status').textContent=error.message||'Falha ao carregar capturas.';});
+}}
 show('inicio');
 
 
