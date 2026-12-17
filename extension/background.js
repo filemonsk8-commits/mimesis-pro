@@ -1,7 +1,6 @@
 'use strict';
 
 const CONTEXT_KEY = 'mimesis_siap_context_v1';
-const SESSION_KEY = 'mimesis_supabase_session_v1';
 const SUPABASE_URL = 'https://khhtzpxdruhwujshgzff.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_9PJdpTeMGORljCaQUzDeiw_Gu_Auw48';
 const PWA_ORIGIN = 'https://filemonsk8-commits.github.io';
@@ -45,35 +44,29 @@ function safeContext(source) {
   };
 }
 
-async function refreshSession(session) {
-  if (session.expires_at && session.expires_at > Math.floor(Date.now()/1000)+120) return session;
-  if (!session.refresh_token) throw new Error('A sessão do MÍMESIS expirou. Abra o aplicativo para renovar o acesso.');
-  const response = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
-    method:'POST',
-    headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({refresh_token:session.refresh_token})
-  });
-  const data = await response.json().catch(()=>({}));
-  if (!response.ok || !data.access_token || !data.refresh_token) {
-    throw new Error('Não foi possível renovar a sessão. Abra o MÍMESIS PRO e entre novamente.');
-  }
-  const next = {
-    access_token:data.access_token,
-    refresh_token:data.refresh_token,
-    expires_at:Number(data.expires_at || (Math.floor(Date.now()/1000)+Number(data.expires_in || 3600))),
-    token_type:'bearer'
-  };
-  await chrome.storage.local.set({[SESSION_KEY]:next});
-  return next;
-}
-
 async function sendCapture() {
-  const stored = await chrome.storage.local.get([CONTEXT_KEY,SESSION_KEY]);
+  const stored = await chrome.storage.local.get(CONTEXT_KEY);
   const raw = stored[CONTEXT_KEY];
   if (!raw) throw new Error('Nenhuma leitura do SIAP encontrada. Abra a página do SIAP e atualize a leitura.');
   const context = safeContext(raw);
   if (!context.detected.hasSiapText) throw new Error('A leitura atual não foi confirmada como página do SIAP.');
-  const session = await refreshSession(stored[SESSION_KEY] || {});
+  const tabs = await chrome.tabs.query({url:PWA_ORIGIN + '/mimesis-pro/*'});
+  if (!tabs.length) throw new Error('Abra o MÍMESIS PRO e entre na sua conta no mesmo Chrome antes de enviar a captura.');
+  let session = null;
+  for (const tab of tabs) {
+    if (!tab.id) continue;
+    try {
+      const reply = await chrome.tabs.sendMessage(tab.id,{type:'MIMESIS_READ_PWA_SESSION'});
+      if (reply?.session?.access_token) { session = reply.session; break; }
+    } catch {}
+  }
+  if (!session) throw new Error('Não encontrei uma sessão ativa do MÍMESIS PRO. Recarregue o aplicativo, entre na conta e tente novamente.');
+  const jwtPayload = session.access_token.split('.')[1];
+  let expiresAt = 0;
+  try { expiresAt = JSON.parse(atob(jwtPayload.replace(/-/g,'+').replace(/_/g,'/'))).exp || 0; } catch {}
+  if (expiresAt && expiresAt < Math.floor(Date.now()/1000)+30) {
+    throw new Error('A sessão está vencida. Atualize o MÍMESIS PRO, aguarde o login renovar e tente novamente.');
+  }
   const summary = {
     origin:'mimesis-chrome-extension',
     capturedAt:raw.capturedAt || new Date().toISOString(),
@@ -117,24 +110,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const chosen = !previous || previous.tabUrl !== incoming.tabUrl || score(incoming) >= score(previous) ? incoming : previous;
       return chrome.storage.local.set({[CONTEXT_KEY]:chosen}).then(()=>sendResponse({ok:true}));
     });
-    return true;
-  }
-  if (message?.type === 'MIMESIS_STORE_SESSION') {
-    if (!sender.url || !sender.url.startsWith(PWA_ORIGIN + '/mimesis-pro/')) {
-      sendResponse({ok:false,error:'Origem não autorizada.'}); return;
-    }
-    const s=message.session||{};
-    if (typeof s.access_token!=='string' || typeof s.refresh_token!=='string') {
-      sendResponse({ok:false,error:'Sessão inválida.'}); return;
-    }
-    chrome.storage.local.set({[SESSION_KEY]:s}).then(()=>sendResponse({ok:true}));
-    return true;
-  }
-  if (message?.type === 'MIMESIS_CLEAR_SESSION') {
-    if (!sender.url || !sender.url.startsWith(PWA_ORIGIN + '/mimesis-pro/')) {
-      sendResponse({ok:false,error:'Origem não autorizada.'}); return;
-    }
-    chrome.storage.local.remove(SESSION_KEY).then(()=>sendResponse({ok:true}));
     return true;
   }
   if (message?.type === 'MIMESIS_SEND_CAPTURE') {
