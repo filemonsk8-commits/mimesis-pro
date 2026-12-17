@@ -48,7 +48,7 @@ A extensão própria do MÍMESIS PRO está em `extension/` e usa Manifest V3.
 ### Limites desta etapa
 - Leitura somente de consulta: não altera campos, não marca frequência e não salva notas.
 - A estrutura das páginas do SIAP pode variar; os seletores e regras de leitura precisarão ser ajustados com base em uma página real.
-- A leitura do SIAP e o envio manual de capturas estão implementados; o teste real no Chrome/SIAP e o teste ponta a ponta com uma conta autenticada ainda estão pendentes.\n- A extensão depende de o PWA estar aberto e autenticado ao menos uma vez após a instalação/atualização, para compartilhar a sessão com a ponte da extensão. Se necessário, recarregue a página do PWA.\n- A captura fica na tabela `siap_sync_logs`, isolada por RLS. A lista só entra em Turmas e alunos depois de conferência e clique em importar no PWA.
+- A leitura do SIAP e o envio manual de capturas estão implementados; o teste real no Chrome/SIAP e o teste ponta a ponta com uma conta autenticada ainda estão pendentes.\n- A extensão depende de o PWA estar aberto e autenticado no mesmo perfil do Chrome no momento do envio; a extensão consulta a sessão atual do PWA. Se necessário, recarregue a página do PWA.\n- A captura fica na tabela `siap_sync_logs`, isolada por RLS. A lista só entra em Turmas e alunos depois de conferência e clique em importar no PWA.
 - Nenhuma API privada do Planeja.PRO/Gabarito PRO é utilizada.
 - A leitura ainda precisa ser validada no Chrome, com uma turma de teste e sem dados sensíveis.
 
@@ -123,7 +123,7 @@ Opcionalmente, configure `OPENAI_MODEL` para substituir o padrão `gpt-4.1-mini`
 
 - A extensão não lê nem solicita senha do SIAP.
 - O envio é manual; nomes e matrículas só são enviados após a confirmação do professor.
-- A sessão do MÍMESIS é compartilhada somente entre a origem oficial do PWA e a extensão instalada.
+- A extensão lê a sessão atual diretamente do armazenamento local do PWA, em contexto isolado do Chrome; não transmite tokens por mensagens da página nem os persiste na extensão.
 - A captura é armazenada em `siap_sync_logs`, com RLS por usuário autenticado.
 - A importação cria registros na biblioteca MÍMESIS e não grava nada no SIAP.
 - Não há clique automático em salvar, preenchimento de notas ou alteração de registros oficiais.
